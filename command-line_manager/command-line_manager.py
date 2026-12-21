@@ -1,5 +1,12 @@
+    #Libraries
+from pathlib import Path
 import argparse
 
+    #pathlib file path
+TASK_FILE = Path(__file__).parent / "tasklist.txt"
+
+
+    #argparse syntax
 parser = argparse.ArgumentParser()
 group = parser.add_mutually_exclusive_group()
 group.add_argument("-a", "--add", help="add an item to your task list")
@@ -13,7 +20,7 @@ args = parser.parse_args()
 
 
 
-if args.add:
+if args.add:    #add function
     while True:
         try:
             with open("tasklist.txt", "r", encoding="utf-8") as file:
@@ -25,7 +32,7 @@ if args.add:
     with open("tasklist.txt", "a", encoding="utf-8") as file:
         file.write(f"{lines + 1}   {args.add}\n")
 
-elif args.list:
+elif args.list: #list function
     try:
         with open("tasklist.txt", "r", encoding="utf-8") as file:
             empty = True
@@ -41,7 +48,7 @@ elif args.list:
     except FileNotFoundError:
         print("\nThere is no list to read. Try creating a list with '-add', or '--help' for more options.")
 
-elif args.complete:
+elif args.complete: #mark complete function
     with open("tasklist.txt", "r", encoding="utf-8") as file:
         lines = file.readlines()
 
@@ -66,7 +73,7 @@ elif args.clearall:
 
 
 """
-elif args.delete:
+elif args.delete: #delete function
     with open("tasklist.txt", "r", encoding="utf-8") as file:
         lines = file.readlines()
 
@@ -92,7 +99,7 @@ elif args.delete:
 
 
 """
-elif args.clearcomp:
+elif args.clearcomp: #clear completed tasks function
     pass
 """
 
