@@ -23,18 +23,18 @@ args = parser.parse_args()
 if args.add:    #add function
     while True:
         try:
-            with open("tasklist.txt", "r", encoding="utf-8") as file:
+            with open(TASK_FILE, "r", encoding="utf-8") as file:
                 lines = len(file.readlines())
             break
         except FileNotFoundError:
-            with open("tasklist.txt", "w", encoding="utf-8") as file:
+            with open(TASK_FILE, "w", encoding="utf-8") as file:
                 pass
-    with open("tasklist.txt", "a", encoding="utf-8") as file:
+    with open(TASK_FILE, "a", encoding="utf-8") as file:
         file.write(f"{lines + 1}   {args.add}\n")
 
 elif args.list: #list function
     try:
-        with open("tasklist.txt", "r", encoding="utf-8") as file:
+        with open(TASK_FILE, "r", encoding="utf-8") as file:
             empty = True
             for line in file:
                 if "@[C0MPLETED]@" in line:
@@ -49,7 +49,7 @@ elif args.list: #list function
         print("\nThere is no list to read. Try creating a list with '-add', or '--help' for more options.")
 
 elif args.complete: #mark complete function
-    with open("tasklist.txt", "r", encoding="utf-8") as file:
+    with open(TASK_FILE, "r", encoding="utf-8") as file:
         lines = file.readlines()
 
     updated_lines= []
@@ -60,13 +60,13 @@ elif args.complete: #mark complete function
         else:
             updated_lines.append(line)
 
-        with open("tasklist.txt", "w", encoding="utf-8") as file:
+        with open(TASK_FILE, "w", encoding="utf-8") as file:
             file.writelines(updated_lines)
 
 elif args.clearall:
     check = input("Are you sure you would like to clear your whole list? This is irreversable. (y/n) ")
     if check in ("yes", "y"):
-        with open("tasklist.txt", "w", encoding="utf-8") as file:
+        with open(TASK_FILE, "w", encoding="utf-8") as file:
             pass
         print("\nList cleared.")
     else: print("\ncancelling...")
@@ -74,7 +74,7 @@ elif args.clearall:
 
 """
 elif args.delete: #delete function
-    with open("tasklist.txt", "r", encoding="utf-8") as file:
+    with open(TASK_FILE, "r", encoding="utf-8") as file:
         lines = file.readlines()
 
         found = False
@@ -89,9 +89,9 @@ elif args.delete: #delete function
                     line.replace(line[0], "")
                 else:
                     pass
-            with open("tasklist.txt", "r", encoding="utf-8") as file:
+            with open(TASK_FILE, "r", encoding="utf-8") as file:
                 newlines = file.readlines()
-            with open("tasklist.txt", "w", encoding="utf-8") as file:
+            with open(TASK_FILE, "w", encoding="utf-8") as file:
                 for line in newlines:
                     pass #!!!Continue later, rewrite the lines with the new line number in front of the task.
 """
