@@ -5,15 +5,56 @@ import argparse
     #pathlib file path
 TASK_FILE = Path(__file__).parent / "tasklist.txt"
 
+    #renumbering tasks function
+def save_renumbered_tasks(lines, skip_delete_num=None, remove_completed=False):
+    kept_texts = []
+    other_lines = []
+    found = False
+
+    for line in lines:
+        stripped = line.lstrip()
+        if not stripped:
+            continue
+
+        parts = stripped.split(maxsplit=1)
+        try:
+            task_num = int(parts[0])
+        except ValueError:
+            other_lines.append(line)
+            continue
+
+        task_text = parts[1].strip() if len(parts) > 1 else ""
+
+        if skip_delete_num is not None and task_num == skip_delete_num:
+            found = True
+            continue
+
+        if remove_completed and "@[C0MPLETED]@" in task_text:
+            found = True
+            continue
+
+        kept_texts.append(task_text)
+
+    if (skip_delete_num is not None or remove_completed) and not found:
+        return False
+
+    with open(TASK_FILE, "w", encoding="utf-8") as file:
+        for new_num, task_text in enumerate(kept_texts, start=1):
+            file.write(f"{new_num}   {task_text}\n")
+        for extra_line in other_lines:
+            file.write(extra_line)
+
+    return True
+
 
     #argparse syntax
 parser = argparse.ArgumentParser()
 group = parser.add_mutually_exclusive_group()
 group.add_argument("-a", "--add", help="add an item to your task list")
 group.add_argument("-l", "--list", help="shows every task that hasn't been deleted", action="store_true")
-group.add_argument("-c", "--complete", help="marks a task done, but doesn't remove it")
-#group.add_argument("-d", "--delete", help="removes one selected task")     [in progress]
-#group.add_argument("-cc", "--clearcomp", help="removes every completed task")  [in progress]
+group.add_argument("-c", "--complete", type=int, help="marks a task done, but doesn't remove it")
+group.add_argument("-d", "--delete", type=int, help="removes one selected task")   
+group.add_argument("-cc", "--clearcomp", help="removes every completed task", action="store_true") 
 group.add_argument("-ca", "--clearall", help="clears the whole list", action="store_true")
 
 args = parser.parse_args()
@@ -52,7 +93,7 @@ elif args.complete: #mark complete function
     with open(TASK_FILE, "r", encoding="utf-8") as file:
         lines = file.readlines()
 
-    updated_lines= []
+    updated_lines = []
     for line in lines:
         if line and line[0] == str(args.complete):
             stripped = line.rstrip("\r\n")
@@ -72,36 +113,38 @@ elif args.clearall:
     else: print("\ncancelling...")
 
 
-"""
-elif args.delete: #delete function
-    with open(TASK_FILE, "r", encoding="utf-8") as file:
-        lines = file.readlines()
 
-        found = False
-        for line in lines:
-            if line[0] and line == args.delete:
-                line.replace(line[0],"")
-                found = True
-        
-        if found == True:
-            for line in lines: 
-                if line[0].isdigit() and line.isdigit():
-                    line.replace(line[0], "")
-                else:
-                    pass
-            with open(TASK_FILE, "r", encoding="utf-8") as file:
-                newlines = file.readlines()
-            with open(TASK_FILE, "w", encoding="utf-8") as file:
-                for line in newlines:
-                    pass #!!!Continue later, rewrite the lines with the new line number in front of the task.
-"""
+elif args.delete is not None: # delete function
+    try:
+        with open(TASK_FILE, "r", encoding="utf-8") as file:
+            lines = file.readlines()
+    except FileNotFoundError:
+        print("\nThere isn't a list to delete from. Create a new list with '--add'! ")
+        lines = []
+
+    if lines:
+        if save_renumbered_tasks(lines, skip_delete_num=args.delete):
+            print(f"Deleted task #{args.delete}!")
+        else:
+            print(f"\nTask #{args.delete} was not found.")
 
 
-
-"""
 elif args.clearcomp: #clear completed tasks function
-    pass
-"""
+    try:
+        with open(TASK_FILE, "r", encoding="utf-8") as file:
+            lines = file.readlines()
+    except FileNotFoundError:
+        print("\nThere isn't a list to clear from. Create a new list with '--add'! ")
+        lines = []
+
+
+    if lines:
+        if save_renumbered_tasks(lines, remove_completed=True):
+            print("Cleared completed tasks!")
+        else:
+            print("\nNo completed tasks found.")
+        
+
 
 
 
