@@ -7,7 +7,7 @@ This is an in-progress command-line task manager that can help you manage your t
 *Features:*
   This contains a few main features such as:
     adding a task, and
-    deleting(in progress) a task, and
+    deleting a task, and
     finishing a task. You can also clear and see your list if you wish.
 
 
