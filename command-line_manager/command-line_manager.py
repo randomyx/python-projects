@@ -89,6 +89,15 @@ def parse_args():
 
 
     args = parser.parse_args()
+    if args.more and any((
+        args.add is not None,
+        args.list,
+        args.complete is not None,
+        args.delete is not None,
+        args.clearcomp,
+        args.clearall,
+    )):
+        parser.error("--more cannot be used with other commands")
     if all(value is None or value is False for value in vars(args).values()):
         parser.print_help()
         return None
