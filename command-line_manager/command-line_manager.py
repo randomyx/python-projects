@@ -38,21 +38,68 @@ def save_tasks(tasks):
             file.write(f"{index}   {task['text']}{suffix}\n")
 
 
-
-    #argparse syntax
+#argparse syntax
 def parse_args():
-    parser = argparse.ArgumentParser()
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("-a", "--add", help="add an item to your task list")
-    group.add_argument("-l", "--list", help="shows every task that hasn't been deleted", action="store_true")
-    group.add_argument("-c", "--complete", type=int, help="marks a task done, but doesn't remove it")
-    group.add_argument("-d", "--delete", type=int, help="removes one selected task")   
-    group.add_argument("-cc", "--clearcomp", help="removes every completed task", action="store_true") 
-    group.add_argument("-ca", "--clearall", help="clears the whole list", action="store_true")
+
+    class HelpFormatter(
+        argparse.ArgumentDefaultsHelpFormatter,
+        argparse.RawDescriptionHelpFormatter
+    ):
+        def __init__(self, prog):
+            #max_help_position widens the left column so descriptions align neatly
+            super().__init__(prog, max_help_position=35, width=90)
+
+    parser = argparse.ArgumentParser(
+        prog="command-line_manager",
+        description=("TASK MANAGER\n\n"
+        "A simple command-line task manager.\n\n"
+        "Example Run:\n\n"
+        "python3(or python based on your interpreter) command-line_manager.py --add 'Buy groceries'\n\n"
+        "The line above just created a task!"
+        ),
+        formatter_class=HelpFormatter,
+        epilog="Run 'python3(or python based on your interpreter) command-line_manager.py --more' to see additional configuration flags."
+        )
+
+    # Main commands
+    main_group = parser.add_argument_group(
+        title="Main Commands"
+    )
+
+    group = main_group.add_mutually_exclusive_group()
+
+    group.add_argument("-a", "--add", metavar="TEXT", help="Add a task")
+    group.add_argument("-l", "--list", help="Displays all tasks", action="store_true")
+    group.add_argument("-c", "--complete", metavar="NUM", type=int, help="Marks a task as completed")
+
+    # Additional commands
+    extra_group = parser.add_argument_group(
+        title="Additional Commands"
+    )
+    extra_group.add_argument(
+        "-m", "--more",
+        action="store_true",
+        help="Display extended configuration options"
+    )
+    more_group = extra_group.add_mutually_exclusive_group()
+
+    more_group.add_argument("-ca", "--clearall", help=argparse.SUPPRESS, action="store_true")
+    more_group.add_argument("-cc", "--clearcomp", help=argparse.SUPPRESS, action="store_true") 
+    more_group.add_argument("-d", "--delete", type=int, help=argparse.SUPPRESS)   
+
+
     args = parser.parse_args()
-    if not any(vars(args).values()):
+    if all(value is None or value is False for value in vars(args).values()):
         parser.print_help()
         return None
+    if args.more:
+        print("""
+            More Options:
+            [-d] --delete       Delete a specific task
+            [-cc] --clearcomp   Delete all completed tasks
+            [-ca] --clearall    Delete all tasks
+        """)
+        parser.exit()
     return args
 
 
@@ -121,7 +168,10 @@ def main():
             return
         
         tasks = load_tasks()
-        remaining = [task for task in tasks if task["num"] != args.delete]
+        remaining = []
+        for task in tasks:
+            if task["num"] != args.delete:
+                remaining.append(task)
         if len(remaining) == len(tasks):
             print(f"\nTask #{args.delete} was not found.")
             return
